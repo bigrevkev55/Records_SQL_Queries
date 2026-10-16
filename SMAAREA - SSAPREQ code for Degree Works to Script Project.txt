@@ -1,0 +1,103 @@
+/*==============================================================
+  Author: Kevin Thomas, Registrar
+          Query support provided by Microsoft Copilot
+  Date:   November 6, 2025
+  Purpose:
+    This script returns two separate datasets to assist Degree Works Scribes:
+    1. Latest and active SMRACAA records for areas used since term > 202400.
+    2. Latest SMBARUL and SMRARUL records for all areas.
+    These datasets are kept separate to avoid duplication and mismatched AREA joins.
+==============================================================*/
+
+/***************************************************************
+  INSTRUCTIONS:
+  - Run this script in Oracle SQL Developer or Banner DB environment.
+  - The script uses Common Table Expressions (CTEs) for clarity.
+  - Dataset 1: SMRACAA records filtered by SSRRARE and active SMBAGEN.
+  - Dataset 2: SMBARUL and SMRARUL records for reference.
+***************************************************************/
+
+
+/***************************************************************
+  DATASET 1: Latest SMRACAA records for active areas
+***************************************************************/
+WITH recent_areas AS (
+  /* Find AREAs in SSRRARE since > 202400 */
+  SELECT DISTINCT ssrrare_area
+  FROM ssrrare
+  WHERE ssrrare_term_code > '202400'
+),
+active_smbagen AS (
+  /* Check Filter on SMBAGEN for only ones that are active */
+  SELECT *
+  FROM smbagen
+  WHERE smbagen_active_ind = 'Y'
+  AND smbagen_term_code_eff = (
+    SELECT MAX(sub.smbagen_term_code_eff)
+    FROM smbagen sub
+    WHERE sub.smbagen_area = smbagen.smbagen_area
+  )
+),
+latest_smracaa AS (
+  /* Return most recent SMRACAA records for active areas */
+  SELECT *
+  FROM smracaa
+  WHERE smracaa_term_code_eff = (
+    SELECT MAX(sub.smracaa_term_code_eff)
+    FROM smracaa sub
+    WHERE sub.smracaa_area = smracaa.smracaa_area
+  )
+  AND smracaa_area IN (
+    SELECT smbagen_area FROM active_smbagen
+    INTERSECT
+    SELECT ssrrare_area FROM recent_areas
+  )
+)
+SELECT smracaa.*
+FROM latest_smracaa smracaa
+ORDER BY smracaa.smracaa_area, smracaa.smracaa_set, smracaa.smracaa_subset;
+
+
+/***************************************************************
+  DATASET 2: Latest SMBARUL and SMRARUL records
+***************************************************************/
+WITH latest_smbarul AS (
+  /* Pre-filter SMBARUL to only latest TERM_CODE_EFF per AREA */
+  SELECT *
+  FROM smbarul
+  WHERE smbarul_term_code_eff = (
+    SELECT MAX(sub.smbarul_term_code_eff)
+    FROM smbarul sub
+    WHERE sub.smbarul_area = smbarul.smbarul_area
+  )
+),
+latest_smrarul AS (
+  /* Pre-filter SMRARUL to only latest TERM_CODE_EFF per AREA */
+  SELECT *
+  FROM smrarul
+  WHERE smrarul_term_code_eff = (
+    SELECT MAX(sub.smrarul_term_code_eff)
+    FROM smrarul sub
+    WHERE sub.smrarul_area = smrarul.smrarul_area
+  )
+)
+SELECT 
+    smbarul.smbarul_key_rule,
+    smbarul.smbarul_desc,
+    smbarul.smbarul_area,
+    smbarul.smbarul_term_code_eff,
+    smrarul.smrarul_key_rule,
+    smrarul.smrarul_area,
+    smrarul.smrarul_term_code_eff,
+    smrarul.smrarul_set,
+    smrarul.smrarul_subset,
+    smrarul.smrarul_subj_code,
+    smrarul.smrarul_crse_numb_low,
+    smrarul.smrarul_crse_numb_high,
+    smrarul.smrarul_tesc_code,
+    smrarul.smrarul_min_value,
+    smrarul.smrarul_max_value
+FROM latest_smbarul smbarul
+FULL OUTER JOIN latest_smrarul smrarul
+    ON smbarul.smbarul_area = smrarul.smrarul_area
+ORDER BY COALESCE(smbarul.smbarul_area, smrarul.smrarul_area);

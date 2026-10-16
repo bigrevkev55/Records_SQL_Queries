@@ -1,0 +1,80 @@
+##Nashville State Community College
+##OTHER=ESLPlacement
+##ESL PLacement
+##2023-9999
+##
+
+BEGIN
+
+optional !Optional indicates a block that does not have to be completed for the overall degree to be completed.
+         !Optional applies to the entire block, not just a specific rule or qualifier.
+
+
+;
+
+REMARK "You may have recommended ESL courses based on your application and"
+REMARK "your ELPT placement test."
+
+
+REMARK "If no courses are listed, you do not have recommened ESL courses."
+
+##ESL PLacement
+If (ESG2=2) then
+   1 block (other=ESLG2)
+	Label 1 "ESL Grammar Level 2 Courses Recommended";
+   
+IF (ESG3 = 3) then
+   1 block (other=ESLG3)
+   Label 2 "ESL Grammar Level 3 Courses Recommended";
+   
+If (ESG4=4) then
+  1 block (other=ESLG4)
+    Label 3 "ESL Grammar Level 4 Courses Recommended";
+
+If (ESC2=2) then
+  1 block (other=ESLC2)
+    Label 4 "Listening and Speaking Level 2 Courses Recommended";
+
+If (ESC3=3) then
+  1 block (other=ESLC3)
+    Label 5 "Listening and Speaking Level 3 Courses Recommended";
+    
+If (ESCS=5) then
+ 1 block (other=ESLC5)
+   Label 6 "Listening and Speaking Level 5 Courses Recommended";
+
+If (ESW2=2) then
+  1 block (other=ESLW2)
+  label 7 "Writing Level 2 Courses Recommended";
+
+If (ESW3=3) then
+  1 block (other=ESLW3)
+  Label 8 "Writing Level 3 Courses Recommended";
+    
+If (ESW4=4) then
+  1 block (other=ESLW4)
+  Label 9 "Writing Level 4 Course Recommended";
+    
+If (ESR2=2) then
+  1 block (Other=ESLR2)
+  Label 10 "Reading Level 2 Courses Recommended";
+  
+If (ESR3=3) then
+  1 block (other=ESLR3)
+  Label 11 "Reading Level 3 Courses Recommended";
+  
+IF (ESR4=4) then
+ 1 block (other=ESLR4)
+ Label 12 "Reading Level 4 Courses Recommended";
+ 
+IF (ESAC=1) then
+  1 block (Other=ESLAC1)
+  Label 13 "American College Experience Course Recommended";
+ 
+
+END.
+
+/////////////////////////// Change Log ///////////////////////////////////////
+     Date     Who	Description
+     #11/18/2022 KT Original Block Creation
+LOG  mm/dd/yy yourname	Initial block creation

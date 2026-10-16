@@ -1,0 +1,15 @@
+
+
+--Academic History Tables (SHATRNS)
+* Select * from shrtrit where shrtrit_pidm = xxxxxx;
+* Select * from shrtram where shrtram_pidm = xxxxxx;
+* Select * from shrtrcr where shrtrcr_pidm = xxxxxx;
+* Select * from shrtrce where shrtrce_pidm = xxxxxx;
+* Select * from shrtatt where shrtatt_pidm = xxxxxx;
+* Select * from shrtgpa where shrtgpa_pidm = xxxxxx;
+* Select * from shrlgpa where shrlgpa_pidm = xxxxxx;
+
+--Transfer Worksheet Tables (SHATAEQ)
+* Select * from shrtrtk where shrtrtk_pidm = xxxxxx;
+* Select * from shrtrta where shrtrta_pidm = xxxxxx;
+* Select * from shregpa where shregpa_pidm = xxxxxx;

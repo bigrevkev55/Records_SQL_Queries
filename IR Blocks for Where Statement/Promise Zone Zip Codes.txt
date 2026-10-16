@@ -1,0 +1,37 @@
+-- PROGRAM NAME:  Promise Zone Students
+-- PROGRAMMER:    Derrick Dupuis
+-- VERSION:       1.0
+-- DATE:          January, 07, 2022
+-- DESCRIPTION:   This script assigns a flag to students that have a current, permanent address in a promise zone zip code.
+--
+-- VARIABLES
+DEFINE QTerm = '202210'
+-- QUERY
+SELECT chrt.*,
+    addr.*,
+    (CASE WHEN addr.ZIP5 IN ('37228','37208','37207','37203','37201','37213','37210','37206','37217','37212','37211','37219') THEN 'Y' ELSE 'N' END) AS PZ_FLAG
+FROM (
+-- Cohort 
+LEFT JOIN (
+-- Student PIDM
+    SELECT *
+    FROM SPRIDEN
+    WHERE SPRIDEN_CHANGE_IND IS NULL
+) iden
+ON chrt.SYRENRL_SCHOOL_ID = iden.SPRIDEN_ID
+LEFT JOIN (
+-- Student Zip Code
+    SELECT DISTINCT SPRADDR_PIDM, 
+        SUBSTR(SPRADDR_ZIP,1,5) AS ZIP5
+    FROM SPRADDR aa
+    WHERE SPRADDR_ATYP_CODE = 'PR'
+        AND SPRADDR_STATUS_IND IS NULL
+        AND SPRADDR_SEQNO = (
+            SELECT MAX(SPRADDR_SEQNO)
+            FROM SPRADDR bb
+            WHERE aa.SPRADDR_PIDM = bb.SPRADDR_PIDM
+                AND aa.SPRADDR_ATYP_CODE = bb.SPRADDR_ATYP_CODE
+        )
+) addr
+ON iden.SPRIDEN_PIDM = addr.SPRADDR_PIDM
+;

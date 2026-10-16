@@ -1,0 +1,131 @@
+##Nashville State Community College
+##OTHER=PREREQ
+##Prerequisite Courses
+##1819-9999
+##
+
+Begin
+
+0:9 Credits Tag=1001
+
+;
+
+REMARK "You may be required to complete the following courses as prerequisites"
+REMARK "to your required Math or Science courses. These courses may"
+REMARK "not be used to meet degree requirements. Speak with your"
+REMARK "advisor if you have questions or concerns."
+
+REMARK "If no courses are listed, you do not have advanced Math/Science"
+REMARK "courses in your program of study."
+	
+If (CONC=UBIO or CONC=UCH or CONC=UCE or CONC=UCS or CONC=UEE or CONC=UMTH or CONC=UME or CONC=UPHY) Then 
+BeginIf
+	If ((C23B >= 92) or (C34B >=250) or (A02B >= 19) or (MATH 1000 was Passed and MATH 1000 isnt InProgress) or 
+	   (MATH 1710:2120 was Passed and MATH 1710:2120 isnt InProgress)) Then
+	   #Forces MATH 1000 to be required if MATH 1710:2120 was not passed and MATH 1000 is only in progress since DW counts InProgress as passed; Can take out if wanted
+	Rule-Complete
+	  Label 1 "Foundations of Algebra complete or Level 2 math placement";
+	
+	Else If ((C23B <= 91) or (C34B <=249) or (A02B <= 18)) then
+	1 Class in MATH 1000 NoCount
+	  Label 1.1 "Foundations of Algebra required";
+
+  	If ((A02B = 27 and MATH 1720:2120 wasnt Passed) or (A02B = 28 and MATH 1720:2120 wasnt Passed) or (MATH 1710 was Passed and MATH 1710 isnt InProgress)) then 
+  	1 Class in MATH 1720 NoCount or MATH 1730 NoCount
+	  Label 1.2 "Precalculus Trigonometry or Precalculus (combined) required"
+	  
+	Else If ((A02B >= 29) or (MATH 1720:2120 was Passed and MATH 1720:2120 isnt InProgress)) Then   
+    Rule-Complete
+      Label 1.3 "All Prerequisite Math courses complete or not required";
+      
+    Else
+    1 Group in
+	  (2 Classes in MATH 1710 NoCount + MATH 1720 NoCount
+		Label 1.4 "Precalculus Algebra and Trigonometry") OR
+	  (1 Class in MATH 1730 NoCount
+		Label 1.5 "Precalculus")
+		LABEL 1.6 "PREREQUISITE COURSES FOR MATH 1910";   
+EndIf
+
+Else If (CONC=UPOT) Then 
+BeginIf
+    If ((C23B >= 92) or (C34B >=250) or (A02B >= 19) or (MATH 1000 was Passed and MATH 1000 isnt InProgress) or 
+	   (MATH 1710:2120 was Passed )) Then
+	Rule-Complete
+		Label 1.7 "Foundations of Algebra complete or Level 2 math placement";
+	Else
+	1 Class in MATH 1000 NoCount
+		Label 9 "Foundations of Algebra";
+	
+	If ((A02B >= 29) or (MATH 1710:2120 was Passed and MATH 1710:2120 isnt InProgress)) Then   
+    Rule-Complete
+      Label 1.8 "All Prerequisite Math courses complete or not required";
+	Else
+    1 Class in MATH 1710 NoCount
+		Label 10 "Precalculus Algebra";
+		
+REMARK "Your degree program calls for MATH 1720 Precalculus Trigonometry"
+REMARK "or a higher level math course. MATH 1710 must be completed prior"
+REMARK "to taking MATH 1720." 
+EndIf
+
+Else If (CONC=UPPT) Then 
+BeginIf
+    If ((C23B >= 92) or (C34B >=250) or (A02B >= 19) or (MATH 1000 was Passed and MATH 1000 isnt InProgress) or 
+	  (MATH 1130 was PASSED) or (MATH 1710:2120 was Passed )) Then
+	Rule-Complete
+		Label A "Foundations of Algebra complete or Level 2 math placement";
+	Else
+	1 Class in MATH 1000 NoCount
+		Label B "Foundations of Algebra";
+	
+	If ((A02B >= 29) or (MATH 1130 was PASSED) or (MATH 1710:2120 was Passed and MATH 1710:2120 isnt InProgress)) Then   
+    Rule-Complete
+      Label C "All Prerequisite Math courses complete or not required";
+	Else
+    1 Class in MATH 1130 or 1710 NoCount
+		Label D "College Algebra or Precalculus Algebra";
+		
+REMARK "Your degree program calls for MATH 1720 Precalculus Trigonometry"
+REMARK "or a higher level math course. MATH 1130 or MATH 1710 are prerequisites for MATH 1830."
+REMARK "MATH 1710 must be completed prior to taking MATH 1720 and other higher level MATH courses." 
+EndIf
+
+Else If (MAJOR=ADTH or MAJOR=ARDT or CONC=ARCH or CONC=UPHP) Then
+BeginIf
+	If ((C23B >= 92) or (C34B >=250) or (A02B >= 19) or (MATH 1000 was Passed and MATH 1000 isnt InProgress) or 
+	   (MATH 1710:2120 was Passed and MATH 1710:2120 isnt InProgress)) Then
+	Rule-Complete
+		Label 1.9 "Foundations of Algebra complete or Level 2 math placement";
+    Else
+	1 Class in MATH 1000 NoCount
+		Label 11 "Foundations of Algebra";
+	
+REMARK "Your degree program calls for MATH 1710 Precalculus Algebra."
+REMARK "MATH 1000 must be completed prior to taking MATH 1710."
+EndIf
+
+Else If (MAJOR=CCEN or MAJOR=CCET or CONC=CIVC) Then
+BeginIf
+	If ((C23B >= 92) or (C34B >=250) or (A02B >= 19) or (MATH 1000 was Passed and MATH 1000 isnt InProgress) or 
+	   (MATH 1710:2120 was Passed and MATH 1710:2120 isnt InProgress)) Then
+	Rule-Complete
+		Label 1.10 "Foundations of Algebra complete or Level 2 math placement";
+	Else
+	1 Class in MATH 1000 NoCount
+		Label 12 "Foundations of Algebra";
+
+REMARK "Your program of study requires MATH 1730 Precalculus and"
+REMARK "CHEM 1110 General Chemistry I. MATH 1000 must be" 
+REMARK "completed prior to taking MATH 1730 or CHEM 1110."
+EndIf	
+
+END.
+
+/////////////////////////// Change Log ///////////////////////////////////////
+     Date     Who       Description
+LOG  mm/dd/yy yourname  Initial block creation
+//////////////////////////////////////////////////////////////////////////////
+1	1/28/20		LMS		Initial block creation and go-live
+2   5/3/21      TJY     Optimized code for readability and to catch transfer grades
+3   10/26/21    KBB		Changed verbage on line 13 to match STEM Dean requirements

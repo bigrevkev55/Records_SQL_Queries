@@ -1,0 +1,24 @@
+--Author:  Kevin Thomas, Registrar
+--Date:    13-AUG-2025
+--Purpose: The query seeks to find DE students without a SSN in Banner
+
+WITH ranked_students AS (
+  SELECT 
+    spriden_last_name,
+    spriden_first_name,
+    SORLCUR_TERM_CODE_ADMIT,
+    spbpers_ssn,
+    ROW_NUMBER() OVER (PARTITION BY spriden_pidm ORDER BY SORLCUR_TERM_CODE_ADMIT DESC) AS rn
+  FROM spriden
+  JOIN spbpers ON spbpers_pidm = spriden_pidm
+  JOIN sgbstdn ON sgbstdn_pidm = spriden_pidm
+  JOIN sorlcur ON sorlcur_pidm = spriden_pidm
+  WHERE spriden.spriden_change_ind IS NULL
+    AND spbpers_ssn IS NULL
+    AND sorlcur_admt_code IN ('DM', 'DE')
+    AND SORLCUR_TERM_CODE_ADMIT >= 201401
+)
+SELECT spriden_last_name, spriden_first_name, SORLCUR_TERM_CODE_ADMIT, spbpers_ssn
+FROM ranked_students
+WHERE rn = 1
+ORDER BY spriden_last_name, spriden_first_name;

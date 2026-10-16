@@ -1,0 +1,10 @@
+LEFT JOIN (
+-- Campus Names
+    SELECT STVCAMP_CODE,
+        DECODE(STVCAMP_DESC,
+        'Nashville State Main Camp','White Bridge Campus',
+        'Humphreys County NSCC Site','Humphreys County Campus',
+        'Renaissance Center (Dickson)','Dickson Campus',
+        STVCAMP_DESC) AS CAMPUS    
+    FROM STVCAMP
+) camp ON chrt.SFRSTCR_CAMP_CODE = camp.STVCAMP_CODE

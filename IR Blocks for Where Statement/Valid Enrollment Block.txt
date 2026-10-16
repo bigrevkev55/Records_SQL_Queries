@@ -1,0 +1,59 @@
+/***** Join Block: Valid Term Enrollment *****/
+FROM (
+-- Valid Term Enrollment
+    SELECT *
+    FROM SFRSTCR
+        LEFT JOIN STVRSTS ON SFRSTCR_RSTS_CODE = STVRSTS_CODE
+    WHERE SFRSTCR_LEVL_CODE NOT IN ('VO', 'CE')
+        AND SFRSTCR_CREDIT_HR > 0
+        AND STVRSTS_INCL_SECT_ENRL = 'Y'
+        AND SFRSTCR_TERM_CODE = ''
+) chrt
+
+/***** Join Block: Valid Term Enrollment with Major *****/
+FROM (
+-- Valid Term Enrollment
+    SELECT *
+    FROM SFRSTCR
+        LEFT JOIN STVRSTS ON SFRSTCR_RSTS_CODE = STVRSTS_CODE
+        LEFT JOIN SGBSTDN ON SFRSTCR_PIDM = SGBSTDN_PIDM
+            AND SGBSTDN_TERM_CODE_EFF = (
+                SELECT MAX(SGBSTDN_TERM_CODE_EFF)
+                FROM SGBSTDN
+                WHERE SFRSTCR_PIDM = SGBSTDN_PIDM
+                    AND SGBSTDN_TERM_CODE_EFF <= SFRSTCR_TERM_CODE
+            )
+    WHERE SFRSTCR_LEVL_CODE NOT IN ('VO', 'CE')
+        AND SFRSTCR_CREDIT_HR > 0
+        AND STVRSTS_INCL_SECT_ENRL = 'Y'
+        AND SFRSTCR_TERM_CODE = ''
+) chrt
+
+/***** Join Block: Current Enrollment *****/
+FROM (
+-- Current Enrollment
+    SELECT *
+    FROM SFRSTCR
+    WHERE SFRSTCR_LEVL_CODE NOT IN ('VO', 'CE')
+        AND SFRSTCR_CREDIT_HR > 0
+        AND (SFRSTCR_RSTS_CODE = 'AU' OR SFRSTCR_RSTS_CODE LIKE ('R%'))
+        AND SFRSTCR_TERM_CODE = ''
+) chrt
+
+/***** Join Block: Current Enrollment with Major *****/
+FROM (
+-- Current Enrollment
+    SELECT *
+    FROM SFRSTCR
+        LEFT JOIN SGBSTDN ON SFRSTCR_PIDM = SGBSTDN_PIDM
+            AND SGBSTDN_TERM_CODE_EFF = (
+                SELECT MAX(SGBSTDN_TERM_CODE_EFF)
+                FROM SGBSTDN
+                WHERE SFRSTCR_PIDM = SGBSTDN_PIDM
+                    AND SGBSTDN_TERM_CODE_EFF <= SFRSTCR_TERM_CODE
+            )
+    WHERE SFRSTCR_LEVL_CODE NOT IN ('VO', 'CE')
+        AND SFRSTCR_CREDIT_HR > 0
+        AND (SFRSTCR_RSTS_CODE = 'AU' OR SFRSTCR_RSTS_CODE LIKE ('R%'))
+        AND SFRSTCR_TERM_CODE = ''
+) chrt

@@ -1,0 +1,110 @@
+/*
+--------------------------------------------------------------------------------
+Transcript Evaluation Time Report
+Authors: Kevin Thomas (Director), Copilot (AI Assistant)
+Date: October 14, 2025
+
+Purpose:
+This query prompts for a starting transcript received date (:recv_date) and:
+- Lists all transcripts received on or after that date
+- Includes both reviewed and pending transcripts in a single result set
+- Calculates the number of days it took to evaluate each reviewed transcript
+- Displays the overall average evaluation time at the top
+- Includes the college name (STVSBGI_DESC)
+- Adds a STATUS column to indicate "Reviewed" or "Pending"
+- Sorts reviewed transcripts by student name, and pending ones by oldest received date
+
+Note:
+This report does not include transcripts that have not yet been reviewed in the average,
+or those where the transcript was marked as received *after* it was reviewed.
+--------------------------------------------------------------------------------
+*/
+
+-- Combined result set with sort key
+SELECT 
+    SPRIDEN_ID,
+    SPRIDEN_LAST_NAME,
+    SPRIDEN_FIRST_NAME,
+    SORPCOL_SBGI_CODE,
+    COLLEGE_NAME,
+    SORPCOL_TRANS_RECV_DATE,
+    SORPCOL_TRANS_REV_DATE,
+    days_to_evaluate,
+    STATUS,
+    sort_order
+FROM (
+    -- Average row
+    SELECT 
+        'AVERAGE' AS SPRIDEN_ID,
+        NULL AS SPRIDEN_LAST_NAME,
+        NULL AS SPRIDEN_FIRST_NAME,
+        NULL AS SORPCOL_SBGI_CODE,
+        NULL AS COLLEGE_NAME,
+        NULL AS SORPCOL_TRANS_RECV_DATE,
+        NULL AS SORPCOL_TRANS_REV_DATE,
+        ROUND(AVG(TRUNC(SORPCOL_TRANS_REV_DATE) - TRUNC(SORPCOL_TRANS_RECV_DATE)), 2) AS days_to_evaluate,
+        'Reviewed' AS STATUS,
+        0 AS sort_order
+    FROM 
+        SORPCOL
+    WHERE 
+        SORPCOL_TRANS_RECV_DATE >= :recv_date
+        AND SORPCOL_TRANS_REV_DATE IS NOT NULL
+        AND SORPCOL_TRANS_REV_DATE >= SORPCOL_TRANS_RECV_DATE
+
+    UNION ALL
+
+    -- Reviewed transcripts
+    SELECT 
+        SPRIDEN.SPRIDEN_ID,
+        SPRIDEN.SPRIDEN_LAST_NAME,
+        SPRIDEN.SPRIDEN_FIRST_NAME,
+        SORPCOL.SORPCOL_SBGI_CODE,
+        STVSBGI.STVSBGI_DESC AS COLLEGE_NAME,
+        SORPCOL.SORPCOL_TRANS_RECV_DATE,
+        SORPCOL.SORPCOL_TRANS_REV_DATE,
+        TRUNC(SORPCOL.SORPCOL_TRANS_REV_DATE) - TRUNC(SORPCOL.SORPCOL_TRANS_RECV_DATE) AS days_to_evaluate,
+        'Reviewed' AS STATUS,
+        1 AS sort_order
+    FROM 
+        SORPCOL
+    JOIN 
+        SPRIDEN ON SORPCOL.SORPCOL_PIDM = SPRIDEN.SPRIDEN_PIDM
+    LEFT JOIN 
+        STVSBGI ON SORPCOL.SORPCOL_SBGI_CODE = STVSBGI.STVSBGI_CODE
+    WHERE 
+        SPRIDEN.SPRIDEN_CHANGE_IND IS NULL
+        AND SORPCOL.SORPCOL_TRANS_RECV_DATE >= :recv_date
+        AND SORPCOL.SORPCOL_TRANS_REV_DATE IS NOT NULL
+        AND SORPCOL.SORPCOL_TRANS_REV_DATE >= SORPCOL.SORPCOL_TRANS_RECV_DATE
+
+    UNION ALL
+
+    -- Pending transcripts
+    SELECT 
+        SPRIDEN.SPRIDEN_ID,
+        SPRIDEN.SPRIDEN_LAST_NAME,
+        SPRIDEN.SPRIDEN_FIRST_NAME,
+        SORPCOL.SORPCOL_SBGI_CODE,
+        STVSBGI.STVSBGI_DESC AS COLLEGE_NAME,
+        SORPCOL.SORPCOL_TRANS_RECV_DATE,
+        NULL AS SORPCOL_TRANS_REV_DATE,
+        NULL AS days_to_evaluate,
+        'Pending' AS STATUS,
+        2 AS sort_order
+    FROM 
+        SORPCOL
+    JOIN 
+        SPRIDEN ON SORPCOL.SORPCOL_PIDM = SPRIDEN.SPRIDEN_PIDM
+    LEFT JOIN 
+        STVSBGI ON SORPCOL.SORPCOL_SBGI_CODE = STVSBGI.STVSBGI_CODE
+    WHERE 
+        SPRIDEN.SPRIDEN_CHANGE_IND IS NULL
+        AND SORPCOL.SORPCOL_TRANS_RECV_DATE >= :recv_date
+        AND SORPCOL.SORPCOL_TRANS_REV_DATE IS NULL
+)
+ORDER BY 
+    sort_order,
+    SPRIDEN_LAST_NAME,
+    SPRIDEN_FIRST_NAME,
+    SORPCOL_TRANS_RECV_DATE;

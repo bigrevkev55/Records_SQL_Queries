@@ -1,0 +1,161 @@
+##Nashville State CC	
+##DEGREE=AAS
+##Degree in Associate of Applied Science
+##2122-999999
+##
+
+BEGIN
+
+If (MAJOR=OTA) Then
+70 Credits Tag=1001
+   Proxy-Advice "70 credits are required.  You currently have <APPLIED>, "
+   Proxy-Advice "you still need <NEEDED> more credits."
+Else If (MAJOR=NURS) Then
+66 Credits Tag=1002
+   Proxy-Advice "66 credits are required.  You currently have <APPLIED>, "
+   Proxy-Advice "you still need <NEEDED> more credits."
+Else If (MAJOR=EETH) Then
+62 Credits Tag=1003
+   Proxy-Advice "62 credits are required.  You currently have <APPLIED>, "
+   Proxy-Advice "you still need <NEEDED> more credits."
+Else If (MAJOR=CUL or MAJOR=ECED) Then
+61 Credits Tag=1004
+   Proxy-Advice "61 credits are required.  You currently have <APPLIED>, "
+   Proxy-Advice "you still need <NEEDED> more credits."
+   
+
+Else
+60 Credits Tag=1005
+   Proxy-Advice "60 credits are required.  You currently have <APPLIED>, "
+   Proxy-Advice "you still need <NEEDED> more credits."
+
+#25% of coursework at NSCC/standard rounding rules
+If (MAJOR=OTA) Then
+MinRes 18 Credits
+  Proxy-Advice "A minimum of 18 credits must be taken at Nashville State CC."
+  Proxy-Advice "You have <APPLIED> but still need <NEEDED> credits."
+Label 1 "18 Minimum credits at Nashville State Community College"
+Else if (MAJOR=NURS) Then
+MinRes 17 Credits
+  Proxy-Advice "A minimum of 17 credits must be taken at Nashville State CC."
+  Proxy-Advice "You have <APPLIED> but still need <NEEDED> credits."
+Label 2 "17 Minimum credits at Nashville State Community College"
+Else
+MinRes 15 Credits
+  Proxy-Advice "A minimum of 15 credits must be taken at Nashville State CC."
+  Proxy-Advice "You have <APPLIED> but still need <NEEDED> credits."
+Label 3 "15 Minimum credits at Nashville State Community College"
+
+
+MaxClasses 0 in ESOL @ Tag=1006
+MaxClasses 1 in EDUC 2210, PSYC 2100 Tag=1007
+MaxClasses 1 in SOCI 2113, PSYC 2120 Tag=1008
+MaxClasses 1 in CULA 2300, HMGT 1010 Tag=1009
+
+;
+
+  If (BannerGPA >= 2.0) Then
+    Rule-Complete
+     Label 4 "You meet the minimum overall 2.0 GPA requirement."
+  Else If (BannerGPA=NULL) Then
+    Rule-Incomplete
+	Proxy-Advice "When your first term is graded, your overall GPA"
+	Proxy-Advice "will be calculated. If your overall GPA falls below"
+	Proxy-Advice "2.0 it is important to see an advisor to make plans"
+	Proxy-Advice "for raising your GPA."
+      Label 5 "A minimum GPA of 2.0 is required"
+
+  Else If (BannerGPA = 0.0 and @ @ (WITH DWLetterGrade=F) wasnt FOUND) Then
+    Rule-Incomplete
+     Label 6 "A minimum GPA of 2.0 is required"
+  Else
+    Rule-Incomplete
+     Label 7 "Your GPA is below 2.0; please see an advisor.";
+ 
+  1 Block (OTHER=LS)
+    Label 7.1 "Learning Support";
+    
+  1 Block (OTHER=PREREQ)
+  	Label 7.2 "Prerequisite Courses for Math/Science"
+
+ If (ATTRIBUTE=FYE) THEN 
+  1 Block (OTHER=FYE)
+    Label 7.5 "First Year Experience";
+
+  1 Block (OTHER=GENED)
+    Label 8 "General Education Requirements";
+
+  1 BlockType (MAJOR)
+    Label 9 "Major Requirements";
+    
+
+If (EXIT="Y") Then
+    Rule-Complete
+    Label 10 "General Exit Exam Completed"
+Else
+  Rule-Incomplete
+      Proxy-Advice "AAS Students must complete the General Exit Exam in order to receive"
+      Proxy-Advice "their degree. Contact the NSCC Testing Center to schedule the"
+      Proxy-Advice "General Exit Exam."
+    Label 10.1 "General Exit Exam Required";
+
+
+#AAS Architectural Design Techonology calls their Program Exit Exam the Major Field Assessment
+IF (MAJOR=ADTH) then
+     BeginSub
+        If (PEXIT="Y") Then
+        Rule-Complete
+        Label 14 "Major Field Assessment Completed";
+        
+        Else
+         Rule-Incomplete
+         Proxy-Advice "Architectural Design Techonolgy students must complete the Major Field Assessment to receive"
+         Proxy-Advice "their degree. Contact your program director to schedule the"
+         Proxy-Advice "Major Field Assessment."
+         Label 14.1 "Major Field Assessment Required";
+    EndSub
+    	Label 14.2 "Major Field Assessment";
+    	
+Else If (PEXIT = "Y") Then
+    Rule-Complete
+    Label 10.2 "Program Exit Exam Completed"
+    
+    
+Else If (EXWV ="Y") Then
+Rule-Complete
+  Label 11.2 "Program Exit Exam Complete"
+Else
+  Rule-Incomplete
+      Proxy-Advice "AAS Students must complete a Program Exit Exam in order to receive"
+      Proxy-Advice "their degree. Contact your program director to schedule the"
+      Proxy-Advice "Program Exit Exam."
+    Label 11 "Program Exit Exam Required";
+   
+
+REMARK "Remember to file an Intent to Graduate form with the Records"
+REMARK "Office one (1) semester prior to degree or certificate completion."
+REMARK "Graduation deadlines can be found in the academic catalog"
+REMARK "and on the Records website."
+
+END.
+
+/////////////////////////// Change Log ///////////////////////////////////////
+     Date     Who	Description
+#LOG  mm/dd/yy yourname  Initial block creation
+//////////////////////////////////////////////////////////////////////////////
+#1	7/20/17	LMS	Added Tag=1009 - new crosslisted courses for 
+#2	3/12/18 NLF Course Rubric Change: EDUC 2110 to 2210
+#3	3/13/18 NLF Added HSTR to Tag=1005 (61 credits)
+#4	3/27/18 NLF Changed ACET to 64-65 credits. Adjusted all tag numbers downstream
+#5	3/29/18 NLF Changed ACET to 64 Credits clarification from department
+#6	2/13/19	RH	Removed ACET for 1920 catalog
+#7	8/12/19	LMS	Added LS block requirement
+#8	1/28/20	LMS	Added Prereq block requirement
+#9   6/29/21 KB  Added CUL to 61 credit hour list to reflect changes
+#10 7/25/22 KLT	Replaced EXIT code with PEXIT code for Program Exit Code Requirement.
+#11 10/6/22 KT  Added the General Exit Exam rule back as AAS NSCC VPAA Sarah Roberts,
+#               wasn't able to get the waiver she expected.
+
+
+
+Share 45 Credits (ALLBLOCKS)

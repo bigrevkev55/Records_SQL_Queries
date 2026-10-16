@@ -1,0 +1,10 @@
+left join (
+-- Campus Indicated for Pickup
+select sgrsatt_pidm,
+       sgrsatt_atts_code as Campus_Code,
+       stvatts_desc as Campus_Description
+from sgrsatt
+     left join stvatts on sgrsatt_atts_code = stvatts.stvatts_code
+where sgrsatt_atts_code like 'D%'
+      and sgrsatt_atts_code != 'DJRC'
+)cmp ON chrt.SHRDGMR_PIDM = cmp.sgrsatt_PIDM

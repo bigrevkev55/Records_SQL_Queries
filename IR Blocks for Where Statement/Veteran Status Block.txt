@@ -1,0 +1,18 @@
+LEFT JOIN (
+-- Veteran Type
+    SELECT SGRVETN_PIDM,
+        VET_ORDER,
+        (CASE WHEN VET_ORDER = 1 THEN 'Veteran'
+            WHEN VET_ORDER = 2 THEN 'Active Duty'
+            WHEN VET_ORDER = 3 THEN 'Dependent'
+            ELSE 'Unknown' END) AS VET_STATUS
+    FROM (
+        SELECT SGRVETN_PIDM,
+            MIN(CASE WHEN SGRVETN_VETC_CODE IN ('1','7','9','C','D','F','T') THEN 1
+                WHEN SGRVETN_VETC_CODE IN ('H') THEN 2
+                WHEN SGRVETN_VETC_CODE IN ('5','U') THEN 3
+                ELSE 4 END) AS VET_ORDER
+        FROM SGRVETN
+        GROUP BY SGRVETN_PIDM
+    )
+) vetn ON chrt.PIDM = vetn.SGRVETN_PIDM

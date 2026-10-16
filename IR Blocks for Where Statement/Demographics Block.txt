@@ -1,0 +1,69 @@
+/***** Gender Select block *****/
+DECODE(pers.SPBPERS_SEX,'F','Female','M','Male','Not Specified') AS GENDER
+
+gend.SYRCXWK_DESC AS GENDER_DESC
+
+/***** Age Select block *****/
+(TRUNC(MONTHS_BETWEEN(END_DATE,pers.SPBPERS_BIRTH_DATE)/12)) AS AGE
+(CASE WHEN MONTHS_BETWEEN(END_DATE,pers.SPBPERS_BIRTH_DATE) < 25*12 THEN 'TR' ELSE 'AD' END) AS AGE_GROUP
+(CASE WHEN MONTHS_BETWEEN(END_DATE,pers.SPBPERS_BIRTH_DATE) < 25*12 THEN 'Traditional Age (<25)' ELSE 'Adult Learner (25+)' END) AS AGE_GROUP
+
+/***** Race/Ethnicity Select block options *****/
+(CASE WHEN pers.SPBPERS_CITZ_CODE = 'N' THEN 'International'
+    WHEN pers.SPBPERS_ETHN_CDE = 2 THEN 'Hispanic'
+    WHEN prac.AI_FLAG + prac.AS_FLAG + prac.BL_FLAG + prac.WH_FLAG + prac.PI_FLAG > 1 THEN 'Two or More Races'
+    WHEN prac.AI_FLAG = 1 THEN 'Indigenous People'
+    WHEN prac.AS_FLAG = 1 THEN 'Asian'
+    WHEN prac.BL_FLAG = 1 THEN 'Black'
+    WHEN prac.WH_FLAG = 1 THEN 'White'
+    WHEN prac.PI_FLAG = 1 THEN 'Pacific Islander'
+    ELSE 'Unknown' END) AS RACE_ETHNICITY_DESC
+
+(CASE WHEN pers.SPBPERS_CITZ_CODE = 'N' THEN 'FN'
+    WHEN pers.SPBPERS_ETHN_CDE = 2 THEN 'HI'
+    WHEN prac.AI_FLAG + prac.AS_FLAG + prac.BL_FLAG + prac.WH_FLAG + prac.PI_FLAG > 1 THEN 'TM'
+    WHEN prac.AI_FLAG = 1 THEN 'AI'
+    WHEN prac.AS_FLAG = 1 THEN 'AS'
+    WHEN prac.BL_FLAG = 1 THEN 'BL'
+    WHEN prac.WH_FLAG = 1 THEN 'WH'
+    WHEN prac.PI_FLAG = 1 THEN 'PI'
+    ELSE 'UN' END) AS RACE_ETHNICITY_CODE
+
+DECODE(chrt.IPEDS_RACE,
+    'AI','Indigenous People',
+    'AS','Asian',
+    'BL','Black',
+    'FN','International',
+    'HI','Hispanic',
+    'PI','Pacific Islander',
+    'WH','White',
+    'TM','Two or More Races',
+    'UN','Unknown',
+    chrt.IPEDS_RACE) AS RACE_DESC
+
+race.SYRCXWK_DESC AS RACE_DESC
+
+/***** Join block options *****/
+-- Student Demographics
+LEFT JOIN SPBPERS pers ON chrt.PIDM = pers.SPBPERS_PIDM
+LEFT JOIN (
+-- Person race categories
+    SELECT GORPRAC_PIDM,
+        MAX(CASE WHEN GORPRAC_RACE_CDE IN ('10','20') THEN 1 ELSE 0 END) AS AI_FLAG,
+        MAX(CASE WHEN GORPRAC_RACE_CDE IN ('30') THEN 1 ELSE 0 END) AS AS_FLAG,
+        MAX(CASE WHEN GORPRAC_RACE_CDE IN ('40') THEN 1 ELSE 0 END) AS BL_FLAG,
+        MAX(CASE WHEN GORPRAC_RACE_CDE IN ('60') THEN 1 ELSE 0 END) AS WH_FLAG,
+        MAX(CASE WHEN GORPRAC_RACE_CDE IN ('70') THEN 1 ELSE 0 END) AS PI_FLAG
+    FROM GORPRAC
+    GROUP BY GORPRAC_PIDM
+) prac ON chrt.PIDM = prac.GORPRAC_PIDM
+
+-- Race Descriptions
+LEFT JOIN SYRCXWK race ON chrt.IPEDS_RACE = race.SYRCXWK_CODE
+    AND race.SYRCXWK_CHANGE_IND IS NULL
+    AND race.SYRCXWK_TYPE = 'RACE_ETH'
+
+-- Gender Descriptions
+LEFT JOIN SYRCXWK gend ON chrt.SEX = gend.SYRCXWK_CODE
+    AND gend.SYRCXWK_CHANGE_IND IS NULL
+    AND gend.SYRCXWK_TYPE = 'GENDER'

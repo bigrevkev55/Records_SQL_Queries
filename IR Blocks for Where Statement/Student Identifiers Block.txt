@@ -1,0 +1,9 @@
+/**** SELECT Statements *****/
+iden.SPRIDEN_ID AS STUDENT_ID,
+iden.SPRIDEN_FIRST_NAME AS STUDENT_FIRST_NAME,
+iden.SPRIDEN_LAST_NAME AS STUDENT_LAST_NAME
+
+/***** Join Statements *****/
+-- Student Identifiers
+LEFT JOIN SPRIDEN iden ON chrt.PIDM = iden.SPRIDEN_PIDM
+    AND iden.SPRIDEN_CHANGE_IND IS NULL

@@ -1,0 +1,6 @@
+/***** Select Block *****/
+REPLACE(atrm.STVTERM_DESC,'Term ','') AS TERM_DESC
+
+/***** Join Block *****/
+-- Term Descriptions
+LEFT JOIN STVTERM atrm ON chrt.TERM_CODE = atrm.STVTERM_CODE

@@ -1,0 +1,21 @@
+--Author:  Kevin Thomas, Registrar
+--Date:    13-NOV-2025
+--Purpose: List of courses that have first or second 7 offerings and a prereq
+
+SELECT DISTINCT
+    SSBSECT_PTRM_CODE,
+    SSBSECT_SUBJ_CODE,
+    SSBSECT_CRSE_NUMB,
+    SSBSECT_SUBJ_CODE || SSBSECT_CRSE_NUMB AS Course_Code,
+    CASE
+        WHEN EXISTS (
+            SELECT 1
+            FROM SMBAGEN
+            WHERE SUBSTR(SMBAGEN_AREA, 3) = SSBSECT_SUBJ_CODE || SSBSECT_CRSE_NUMB
+        ) THEN 'Y'
+        ELSE 'N'
+    END AS In_SMBAGEN
+FROM SSBSECT
+WHERE SSBSECT_TERM_CODE > 202400
+  AND SSBSECT_PTRM_CODE IN ('6', '7')
+ORDER BY SSBSECT_SUBJ_CODE, SSBSECT_CRSE_NUMB;

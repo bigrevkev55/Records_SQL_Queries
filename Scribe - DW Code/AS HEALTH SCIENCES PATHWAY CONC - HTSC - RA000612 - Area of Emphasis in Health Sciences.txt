@@ -1,0 +1,133 @@
+## Nashville State Community College
+##CONC=HTSC	
+##Area of Emphasis in Health Sciences
+##22/23
+##
+
+BEGIN
+
+!19:22 Credits Tag=1001
+  ! Proxy-Advice "19 - 22 credits are required.  You currently have <APPLIED>, "
+  ! Proxy-Advice "you still need <NEEDED> more credits."
+
+;
+
+REMARK "Students should select an appropiate pathway from this list below."
+REMARK "19 - 22 credits are required, depending on the pathway you choose." 
+#REMARK "Recommended courses for university parallel majors may be"
+#REMARK "found in the catalog. If the transfer university is already known,"
+#REMARK "students should contact that institution and follow it's"
+#REMARK "requirements. If you are applying for another program at Nashville State"
+#REMARK "Community College (e.g. Nursing, Surgical Technology, Occupational Therapy"
+#REMARK "Assistant), please speak with your advisor about recommended electives."
+
+#Sub-block of BIOL 1215 to be shared between all pathways
+BeginSub
+	3 Credits in HighPriority BIOL 1215, @
+		Label 1 "Principles of Nutrition (Recommended)";
+		
+	3 Credits in HighPriority PSYC 2130, @
+		Label 1.5 "Life Development Psychology (Recommended)"
+		
+EndSub
+	Label 2 "Health Sciences Core Courses";
+	
+#BSN Nursing, AAS Nursing, OTA Pathways
+1 Group in
+  (4 Groups in
+    (4 Credits in BIOL 2230, @
+      HighPriority
+      Label 3 "Microbiology (Recommended)") or
+      
+    (3 Credits in PHED 1010, @
+      HighPriority
+      Label 4 "Intro to Health and Wellness (Recommended)") or
+      
+    (3 Credits in PHIL 1040, @
+      HighPriority
+      Label 5 "Introduction to Ethics (Recommended)") or
+      
+    (3 Credits in PSYC 2125
+      HighPriority
+      Label 6 "Abnormal Psychology (Recommended)")
+      HighPriority
+      LABEL 7 "BSN NURSING, AAS NURSING, OTA PATHWAYS")
+      
+
+OR
+
+#Belmont BSN Nursing Pathway
+  (5 Groups in
+  
+    (3 Credits in MATH 1130, 1630, @
+      Lowpriority
+      Label 8.1 "College Algebra (Recommended) or Finite Mathematics (Recommended)") or
+    
+    (1 Credits in PHED @, @
+      Lowpriority
+      Label 8.2 "Physical Activity Course") or
+  
+    (4 Credits in BIOL 2230, @
+      Lowpriority
+      Label 9 "Microbiology (Recommended)") or
+      
+    (3 Credits in PHIL 1010, @
+      LowPriority
+      Label 10 "Biblical Studies (Recommended)") or
+      
+    (3 Credits in CHEM 1050, 1110, @
+      Lowpriority
+      Label 11 "Survey of Chemistry (Recommended) or General Chemistry I (Recommended)")
+      LowPriority
+	   LABEL 13 "BELMONT BSN NURSING PATHWAY")
+	   
+OR 
+
+#AAS Surg Tech Pathway
+  (5 Groups in
+  
+    (3 Credits in BIOL 1000, @
+      Highpriority
+      Label 14 "Medical Terminology (Recommended)") or
+    
+    (1 Credits in PHED @, @
+      Highpriority
+      Label 15 "Physical Activity Course") or
+  
+    (3 Credits in SURG 1304
+      Highpriority
+      Label 16 "Basic Anatomy/Physiology (Recommended)") or
+      
+    (3 Credits in SURG 1305
+      Highpriority
+      Label 17 "Surgical Pharmacology (Recommended)") or
+      
+    (3 Credits in SURG 2310
+      Highpriority
+      Label 18 "Surg. Microbiology & Asepsis (Recommended)")
+      Highpriority
+      LABEL 20 "AAS SURGICAL TECHNOLOGY PATHWAY")
+
+or
+
+#AS Health Sciences Degree Pathway (not going toward admissions NURS, SURG, OTA, etc)
+(2 groups in
+	(4 credits in BIOL 2230
+	Label 21 "Microbiology (Recommended)") or
+	
+	(9 credits in @ 1@ Label 22 "9 College Level Hours")
+	Label 23 "AS HEALTH SCIENCES PATHWAY" )
+
+
+
+LABEL 55 "PLEASE SELECT ONE PATHWAY TO COMPLETE";
+      
+END.
+
+#/////////////////////////// Change Log ///////////////////////////////////////
+#     Date     Who	Description
+#LOG  mm/dd/yy yourname	Initial block creation
+#//////////////////////////////////////////////////////////////////////////////
+#1.  03/28/2022 kt corrected some typos in text and set PSYC 2130, @@ to Low-Priority so other courses aren't slotting into that requirement.
+#2.  04/11/2022 KT created a group rule and gave priority rankings in the PSYC 2130 rule
+#3.  06/02/2022 kt added BSN Nursing, AAS Nursing, OTAP, Belmont BSN, and Surgical Technology Pathways

@@ -1,0 +1,50 @@
+/***** Select Address Information *****/
+addr.SPRADDR_STREET_LINE1 AS ADDRESS1,
+addr.SPRADDR_STREET_LINE2 AS ADDRESS2,
+addr.SPRADDR_CITY AS CITY,
+addr.SPRADDR_STAT_CODE AS STATE_CODE,
+addr.ZIP5 AS ZIP_CODE
+
+/***** Special Select Statements *****/
+(CASE WHEN addr.STVCNTY_DESC IN ('TN-Cheatham','TN-Davidson','TN-Dickson','TN-Houston',
+    'TN-Humphreys','TN-Montgomery','TN-Stewart') THEN addr.STVCNTY_DESC
+    WHEN addr.STVCNTY_DESC LIKE ('TN-%') THEN 'Inside TN'
+    ELSE 'Outside TN' END) AS COUNTY_GROUP
+
+(CASE WHEN addr.STVCNTY_DESC IN ('TN-Cheatham','TN-Davidson','TN-Dickson','TN-Houston',
+    'TN-Humphreys','TN-Montgomery','TN-Stewart') THEN addr.STVCNTY_DESC
+    WHEN addr.STVCNTY_DESC LIKE ('TN-%') THEN 'Z01'
+    ELSE 'Z02' END) AS COUNTY_ORDER
+
+(CASE WHEN addr.ZIP5 IN ('37228','37208','37207','37203','37201','37213','37210','37206','37217','37212','37211','37219') THEN 'Y' ELSE 'N' END) AS PZ_FLAG
+
+NVL(pzne.SYRCXWK_DESC,'No') AS PZONE_FLAG
+
+/***** Join Address *****/
+LEFT JOIN (
+-- Student Address
+    SELECT aa.*,
+        SUBSTR(SPRADDR_ZIP,1,5) AS ZIP5,
+        STVCNTY_DESC
+    FROM SPRADDR aa
+        LEFT JOIN STVCNTY ON SPRADDR_CNTY_CODE = STVCNTY_CODE
+    WHERE SPRADDR_SEQNO = (
+        SELECT MAX(SPRADDR_SEQNO)
+        FROM SPRADDR bb
+        WHERE aa.SPRADDR_PIDM = bb.SPRADDR_PIDM
+            AND aa.SPRADDR_ATYP_CODE = bb.SPRADDR_ATYP_CODE
+        )
+        AND SPRADDR_ATYP_CODE = (
+            SELECT MAX(SPRADDR_ATYP_CODE)
+            FROM SPRADDR cc
+            WHERE aa.SPRADDR_PIDM = cc.SPRADDR_PIDM
+                AND SPRADDR_ATYP_CODE IN ('PR','LO')
+                AND SPRADDR_STATUS_IND IS NULL
+        )
+)addr ON chrt.PIDM = addr.SPRADDR_PIDM
+
+/***** Join Promise Zone Block *****/
+-- Promise Zone
+LEFT JOIN SYRCXWK pzne ON addr.ZIP5 = pzne.SYRCXWK_CODE
+    AND pzne.SYRCXWK_CHANGE_IND IS NULL
+    AND pzne.SYRCXWK_TYPE = 'PZ_CODE'

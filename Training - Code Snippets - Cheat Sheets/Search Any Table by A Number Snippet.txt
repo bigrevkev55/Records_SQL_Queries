@@ -1,0 +1,3 @@
+select * 
+from {TABLE_NAME} 
+where {TABLE_PIDM} = (select distinct spriden_pidm from spriden where spriden_id = :A_NUMBER);

@@ -1,0 +1,6 @@
+
+
+
+
+LISTAGG(measure_expr [, 'delimiter'])
+  WITHIN GROUP (order_by_clause) [OVER query_partition_clause]

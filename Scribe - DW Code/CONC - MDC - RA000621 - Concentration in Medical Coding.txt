@@ -1,0 +1,100 @@
+##Nashville State CC	
+##CONC=MDC
+##Concentration in Medical Coding
+##202310-202450
+##
+
+BEGIN
+
+48 Credits Tag=1001
+   Proxy-Advice "48 credits are required.  You currently have <APPLIED>, "
+   Proxy-Advice "you still need <NEEDED> more credits."
+
+;
+
+REMARK "Students must earn a 'C' or better in all HCMT courses."
+
+1 Block (OTHER=EMDC) 
+	Label 0.5 "Embedded Medical Coding Technical Certificate";
+	REMARK "Please submit an Intent to Graduate packet"
+	REMARK "to the Records Office once all course"
+	REMARK "requirements for the Technical Certificate"
+	REMARK "are complete.";
+
+  1 Class in BIOL 2010
+    Label 1 "Anatomy and Physiology I";
+    
+  1 Class in BIOL 2020
+    Label 2 "Anatomy and Physiology II";
+    
+  1 Class in BUSN 1360, INFS 1010
+    Label 3 "Software Apps. for Business or Computer Applications";
+    
+  1 Class in BUSN 2330
+    Label 4 "Principles of Management";
+    
+  1 Class in HCMT 2305
+    MinGrade 2.0
+    Label 5 "Healthcare Delivery Systems";
+    
+  1 Class in HCMT 2315
+    MinGrade 2.0
+    Label 6 "Medical Legal Issues";
+    
+ 1 Class in HCMT 2330
+    MinGrade 2.0
+    Label 7 "Pharmacology";
+    
+  1 Class in HCMT 2335
+    MinGrade 2.0
+    Label 8 "ICD-CM Coding";
+    
+  1 Class in HCMT 2345
+    MinGrade 2.0
+    Label 9 "CPT Coding";
+    
+  1 Class in HCMT 2350
+    MinGrade 2.0
+    Label 10 "Insurance & Reimbursement";
+  
+  1 Class in HCMT 2310
+	MinGrade 2.0
+	Label 11 "Medical Office Management";
+    
+  1 Class in HCMT 2365
+    MinGrade 2.0
+    Label 12 "Coding Capstone";
+    
+  1 Class in HCMT 2370
+    MinGrade 2.0
+    Label 13 "Electronic Healthcare Apps";
+    
+  1 Class in HCMT 2385
+    MinGrade 2.0
+    Label 14 "Healthcare Management Capstone";
+    
+  1 Class in HCMT 2400
+    MinGrade 2.0
+    Label 15 "Pathophysiology";
+
+REMARK "Cooperative work experience can be an important addition to a"
+REMARK "student's formal classroom work.  Co-op courses may substitute"
+REMARK "for technical courses with the prior approval of the Program"
+REMARK "Coordinator.  The Career Services Office will provide the correct"
+REMARK "course number."
+
+END.
+
+/////////////////////////// Change Log ///////////////////////////////////////
+     Date     Who	Description
+#LOG  mm/dd/yy yourname  Initial block creation
+//////////////////////////////////////////////////////////////////////////////
+#1	3/9/18	LMS		CITC 1305 replaced with ENTR 1700 for 1819
+#2	2/4/19	RH		Replaced ENTR 1700 with HCMT 2360 and replaced BUSN 2330 with HCMT 2310,
+					also added MinGrade Req that was missing on HCMT courses
+#3	9/16/19	RH	Created new block to include Embedded Certificate (OTHER=EMDC)
+#4	3/11/2020	RH		Created new block to update concentration name/code and 
+						to replace HCMT 2310 with BUSN 2330
+#5	11/10/22	MM		Removed HCMT 2360. Replaced with HCMT 2310
+#6	2/20/24		SRM	Ended Catalog Year per CC	202450
+## 6	11/10/22	MM	AC removed HCMT 2360. MM replaced with HCMT 2310

@@ -1,0 +1,178 @@
+##Nashville State Community College
+##OTHER=LS
+##Learning Support
+##2021-9999
+##
+
+BEGIN
+
+ShareWith (AllBlocks)
+
+;
+
+REMARK "If you have unmet Learning Support requirements and you are unsure of which courses to take"
+REMARK "please contact your Success Advisor or Academic Advisor for assistance."
+
+##Learning Support Reading for Associate degrees
+
+If ((A03B >= 19) or (CR1B >= 83) or (DSPR = 4) or (C20B >= 85) or
+
+(C31B >= 250) or (ENGL 1@ (WITH DWGrade>=1.0) was Taken) or
+
+(DSPR 0800 (WITH DWGrade>=1.0) was Taken) or (READ 0810 (WITH DWGrade>=2.0) was Taken) or
+
+(READ 0815 (WITH DWGrade>=2.0) was Taken) or (COMM 2@ (WITH DWGrade>=1.0) was Taken) or
+
+(ART 1035 (WITH DWGrade>=1.0) was Taken) or (ART 2000 (WITH DWGrade>=1.0) was Taken) or
+
+(ART 2020 (WITH DWGrade>=1.0) was Taken) or (MUS 1030 (WITH DWGrade>=1.0) was Taken) or
+
+(PHIL 1@ (WITH DWGrade>=1.0) was Taken) or (ENGL 2@ (WITH DWGrade>=1.0) was Taken))
+
+Then
+	Rule-Complete
+    LABEL 1.1 "LEARNING SUPPORT READING NOT REQUIRED"
+
+Else If (A03B <= 18 or CR1B <= 82 or DSPR = 1 or DSPR = 2 or DSPR = 3 or C20B <= 84 or C31B <= 249)
+   Then
+   1 Group in
+      (6 Credits in READ 0815 and ART 1035
+	 Hide-Rule
+	 Label 1.2 "Learning Support Reading and Introduction to Art") OR
+      (6 Credits in READ 0815 and ART 2000
+	 Hide-Rule
+	 Label 1.3 "Learning Support Reading and Art History Survey I") OR
+      (6 Credits in READ 0815 and ART 2020
+	 Hide-Rule
+	 Label 1.4 "Learning Support Reading and Art History Survey II") OR
+      (6 Credits in READ 0815 and ENGL 1010
+	 Label 1.5 "Learning Support Reading and English Composition I") OR
+      (6 Credits in READ 0815 and HIST 2010
+	 Hide-Rule
+	 Label 1.6 "Learning Support Reading and Early United States History") OR
+      (6 Credits in READ 0815 and MUS 1030
+	 Hide-Rule
+	 Label 1.9 "Learning Support Reading and Introduction to Music") OR
+      (6 Credits in READ 0815 and PSYC 1030
+	 Hide-Rule
+	 Label 1.10 "Learning Support Reading and Introduction to Psychology") OR
+      (6 Credits in READ 0815 and THEA 1030
+	 Hide-Rule
+	 Label 1.14 "Learning Support Reading and Introduction to Theatre")
+	 SHAREWITH (ALLBlocks)
+	 SHAREWITH (THISBLOCK)
+    LABEL 1.15 "LEARNING SUPPORT READING REQUIRED"
+
+Else
+	Rule-Incomplete
+	Proxy-Advice "The Office of Admissions does not have reading test scores on file"
+	Proxy-Advice "for you. Please submit your test scores to Admissions or"
+	Proxy-Advice "contact them at 615-353-3215 for additional information."
+	Label 1.16 "Reading placement required ";
+	
+REMARK "Students may also take a course from the following list to satisfy the"
+REMARK "co-requisite requirement for READ 0815. Speak with your advisor for more information."
+REMARK "ART 1035, ART 2000, ART 2020, HIST 2010, MUS 1030, PSYC 1030, or THEA 1030."
+
+
+##Learning Support Writing
+
+If ((A01B >= 18) or (CW1B >= 77) or (C21B >=92) or (C32B >= 250) or
+
+(DSPW = 4) or (ENGL 1010 (WITH DWGrade>=1.0) was Taken) or
+
+(DSPW 0800 (WITH DWGrade>=1.0) was Taken) or (ENGL 0810 (WITH DWGrade>=2.0) was Taken) or
+
+(ENGL 0815 (WITH DWGrade=P) was Taken))
+
+Then
+    Rule-Complete
+	LABEL 2.1 "LEARNING SUPPORT WRITING - COMPLETE"
+    		
+Else If (A01B <= 17 or CW1B <= 76 or C21B <=91 or C32B <= 249 or DSPW = 1 or DSPW = 2 or DSPW = 3)
+    Then
+    6 Credits in ENGL 0815 and 1010
+      SHAREWITH (ALLBlocks)
+      SHAREWITH (THISBLOCK)
+    Label 2.2 "Learning Support Writing and English Composition I Required"
+
+Else
+	Rule-Incomplete
+	Proxy-Advice "The Office of Admissions does not have writing test scores on file"
+	Proxy-Advice "for you. Please submit your test scores to Admissions or"
+	Proxy-Advice "contact them at 615-353-3215 for additional information."
+	Label 2.3 "Writing Scores Needed";
+	
+##Learning Support Math
+
+If ((A02B >= 19) or (CM2B >= 38) or (C23B >= 92) or (C34B >=250) or
+
+(DSPM = 4) or (DSPM 0800 (WITH DWGrade>=1.0) was Taken) or
+
+(DSPM 0850 (WITH DWGrade>=1.0) was Taken) or (MATH 0810 (WITH DWGrade>=2.0) was Taken) or
+
+(MATH 0815 (WITH DWGrade=P) was Taken))
+	Then
+		Rule-Complete
+    		LABEL 3 "LEARNING SUPPORT MATH - COMPLETE"
+    		
+Else If ((MATH 1130 (WITH DWGrade>=1.0) was Taken) or (MATH 1710 (WITH DWGrade>=1.0) was Taken) or
+
+(MATH 1000 (WITH DWGrade>=1.0) was Taken) or (MATH 1720 (WITH DWGrade>=1.0) was Taken) or
+
+(MATH 1730 (WITH DWGrade>=1.0) was Taken) or (MATH 1830 (WITH DWGrade>=1.0) was Taken) or
+
+(MATH 1910 (WITH DWGrade>=1.0) was Taken) or (MATH 1920 (WITH DWGrade>=1.0) was Taken) or
+
+(MATH 2010 (WITH DWGrade>=1.0) was Taken) or (MATH 2050 (WITH DWGrade>=1.0) was Taken) or
+
+(MATH 2110 (WITH DWGrade>=1.0) was Taken) or (MATH 2120 (WITH DWGrade>=1.0) was Taken))
+
+    Then
+	Rule-Complete
+	    LABEL 3.1 "LEARNING SUPPORT MATH NOT REQUIRED"
+
+Else If ((MATH 1010 (WITH DWGrade>=1.0) was Taken) or (MATH 0825 (WITH DWGrade=P) was Taken))
+    Then
+	Rule-Complete
+	    LABEL "LEARNING SUPPORT FOR MATH 1010 - COMPLETE"
+Else If ((MATH 1530 (WITH DWGrade>=1.0) was Taken) or (MATH 0835 (WITH DWGrade=P) was Taken))
+    Then
+	Rule-Complete
+	    LABEL 3.2 "LEARNING SUPPORT FOR MATH 1530 - COMPLETE"
+Else If ((MATH 1630 (WITH DWGrade>=1.0) was Taken) or (MATH 0845 (WITH DWGrade=P) was Taken))
+    Then
+	Rule-Complete
+	    LABEL 3.3 "LEARNING SUPPORT FOR MATH 1630 - COMPLETE"
+Else If (A02B <= 18 or CM2B <= 37 or DSPM = 1 or DSPM = 2 or DSPM = 3 or C23B <= 91 or C34B <= 249)
+	Then
+   1 Group in
+      (4 Credits in MATH 0825 and 1010
+	 Label 3.4"For students who only need MATH 1010 as General Education Math and NO higher level Math/Science pre-reqs.") OR
+      (4 Credits in MATH 0835 and 1530
+	 Label 3.5 "For students who only need MATH 1530 as General Education Math and NO higher level Math/Science pre-reqs.") OR
+      (4 Credits in MATH 0845 and 1630
+	 Label 3.6 "For students who only need MATH 1630 as General Education Math and NO higher level Math/Science pre-reqs.") OR
+      (4 Credits in MATH 0815 and 1000
+	 Label 3.7 "For students whose curriculum requires higher level Math/Science courses. (MATH 1130, CHEM 1110, etc)")
+	 SHAREWITH (ALLBlocks)
+	    LABEL 3.8 "LEARNING SUPPORT MATH REQUIRED - CHECK THE REQUIRED MATH COURSE FOR YOUR DEGREE"
+
+Else
+	Rule-Incomplete
+	Proxy-Advice "The Office of Admissions does not have math test scores on file"
+	Proxy-Advice "for you. Please submit your test scores to Admissions or"
+	Proxy-Advice "contact them at 615-353-3215 for additional information."
+	Label 4 "Math Scores Needed";
+
+REMARK "If your degree program requires a higher level Math or Natural Science"
+REMARK "course you may need to complete MATH 1000 Introductory Algebra to meet"
+REMARK "course pre-requisites. Speak with your advisor for more information."
+REMARK "NOTE: MATH 1000 IS NOT A GENERAL EDUCATION MATHEMATICS ELECTIVE."
+
+END.
+
+/////////////////////////// Change Log ///////////////////////////////////////
+     Date     Who	Description
+LOG  mm/dd/yy yourname	Initial block creation
+//////////////////////////////////////////////////////////////////////////////

@@ -1,0 +1,10 @@
+/***** Cumulative SELECT Block *****/
+TO_CHAR(lgpa.SHRLGPA_GPA,'0.000') AS CUMM_GPA
+
+/***** Cumulative JOIN Block *****/
+-- Cumulative GPA
+LEFT JOIN SHRLGPA lgpa ON chrt.PIDM = lgpa.SHRLGPA_PIDM
+    AND lgpa.SHRLGPA_LEVL_CODE = 'UG'
+    AND lgpa.SHRLGPA_GPA_TYPE_IND = 'O' -- NSCC and Transfer (graduation GPA)
+    --AND lgpa.SHRLGPA_GPA_TYPE_IND = 'C' -- DE and UG NSCC (suspension GPA)
+    --AND lgpa.SHRLGPA_GPA_TYPE_IND = 'I' -- UG NSCC (internal GPA)

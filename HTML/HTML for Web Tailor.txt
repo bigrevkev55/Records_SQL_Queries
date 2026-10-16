@@ -1,0 +1,54 @@
+<!-- Author:  Kevin Thomas, Registrar -->
+<!-- Web Tailor tab > "Web Menus and Procedures link" -->
+<!-- Search "%DROP%" in the Web Tailor "Search by Name field" -->
+<!-- Select bwskfreg.P_AddDropCrse , then at the bottom select "Customize Information Text"-->
+<!-- Under "Label" column click on "Default" Local link -->
+<!-- Copy the code below into the Default "Information Text" box.-->   
+
+
+<strong><div style = "font size: 14; color:green;">
+  <a href="https://pnsmss.nscc.edu/prod_ssb/csched.p_redirect">
+  Schedule Planner </a>
+</div></strong>
+
+<div>
+Click the "Schedule Planner" link to register via the user-friendly "Schedule 
+  Planner" tool!
+  
+  Once the tool has launched, click on the "Help" link to view videos tutorials on how to use the tool.
+  <br> </br>
+  Additionally, you can enter the CRNs below and click "Submit Changes".
+
+  <a href="https://pnsmss.nscc.edu/prod_ssb/csched.p_regs_ssb">
+  Schedule Planner Registration Cart</a>
+</div>
+
+<br> </br>
+
+
+<b><div style = "font size: 14; color:red;"> 
+
+<!--
+ While registration is open, students cannot drop to 0 hours via MyNSCC.  To drop to 0 
+ hours please complete the
+ <a href="https://www.nscc.edu/documents/student-forms/drop-add.pdf" target="_blank">
+  Add Drop Form</a> and send it to julie.williams@nscc.edu.  <br> </br>
+-->
+
+If you are using financial aid, please contact <a href="mailto:financial.aid@nscc.edu">financial.aid@nscc.edu</a> to ensure this will
+ not have a negative impact on your financial aid.  
+
+<br> </br>
+
+If you are using VA Educational Benefits, please contact <a href="mailto:va.coordinator@nscc.edu">va.coordinator@nscc.edu</a> to ensure this will not have a negative 
+impact on your benefits.
+
+<br> </br>
+
+
+If you have holds you will not be able to drop classes via MyNSCC.  To drop classes with a hold, 
+please complete the
+ <a href="https://www.nscc.edu/documents/student-forms/drop-add.pdf" target="_blank">
+  Add Drop Form</a> and send it to <a href="mailto:records@nscc.edu">records@nscc.edu</a>.  <br> </br>The form can be accessed by clicking on the link above
+ or by visiting <a href="https://www.nscc.edu/current-students/student-records-and-forms.php" target="_blank">www.nscc.edu/records</a> and clicking on link #3.
+

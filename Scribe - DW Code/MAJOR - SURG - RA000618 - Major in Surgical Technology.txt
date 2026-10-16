@@ -1,0 +1,137 @@
+##Nashville State CC
+##MAJOR=SURG
+##Major in Surgical Technology
+##2324-9999
+##
+
+BEGIN
+
+45 Credits
+   Proxy-Advice "45 credits are required.  You currently have <APPLIED>, "
+   Proxy-Advice "you still need <NEEDED> more credits."
+
+;
+
+1 Block (OTHER=ESTC) 
+	Label 0.5 "Embedded Surgical Technology Technical Certificate";
+	REMARK "Please submit an Intent to Graduate packet"
+	REMARK "to the Records Office once all course"
+	REMARK "requirements for the Technical Certificate"
+	REMARK "are complete.";
+
+BeginSub #Surgical Technolgy Core
+
+  1 Group in
+  (3 Classes in SURG 1102 + 2321 + 2330
+    MinGrade 2.0
+    Label 1 "Orientation to Surg. Tech and Surgical Procedures I & II") OR
+  (1 Class in SURG 1010
+    MinGrade 2.0
+    Hide-Rule
+    Label 2 "Surgical Procedures")
+    LABEL 3 "ORIENTATION TO SURGICAL TECH AND SURGICAL PROCEDURES I & II";
+
+  1 Class in SURG 1305, {Hide SURG 1006}
+    MinGrade 2.0
+    Label 4 "Surgical Pharmacology";
+    
+  1 Class in SURG 1410, {Hide SURG 1001}
+    MinGrade 2.0
+    Label 5 "Surgical Technology & Patient Care I";
+    
+  1 Class in SURG 2310, {Hide SURG 1005}
+    MinGrade 2.0
+    Label 6 "Surgical Microbiology and Asepsis";
+
+  1 Group in
+    (1 Class in SURG 2420
+    MinGrade 2.0
+    Label 7 "Surgical Technology & Patient Care II") OR
+    (3 classes in SURG 1002 + SURG 1003 + SURG 1004
+    MinGrade 2.0
+    Hide-Rule
+    Label 8 "Surgical Technology & Patient Care II")
+    LABEL 9 "SURGICAL TECHNOLOGY & PATIENT CARE II";
+
+  1 Group in
+    (2 classes in SURG 2103 + 2201
+    MinGrade 2.0
+    Label 10 "Clinical Practicums I and II") OR
+    (1 class in SURG 1011
+    MinGrade 2.0 
+    Hide-Rule
+    Label 11 "Clinical Practicum I")
+    LABEL 12 "CLINICAL PRACTICUM I AND II";
+
+  1 Group in
+    (1 Class in SURG 2302
+    MinGrade 2.0
+    Label 13 "Clinical Practicum III") OR
+    (1 Class in SURG 1012
+    MinGrade 2.0
+    Hide-Rule
+    Label 14 "Clinical Practicum II")
+    LABEL 15 "CLINICAL PRACTICUM III";
+    
+EndSub
+  LABEL 16 "SURGICAL TECHNOLOGY CORE";
+
+BeginSub #Additional Program Requirements
+
+ 1 Class in BIOL 1000
+   MinGrade 2.0
+   Label 17 "Medical Terminology";
+   
+  1 Group in
+    (1 Class in SURG 1304
+      Label 18 "Basic Anatomy/Physiology")  OR
+    (2 Classes in BIOL 2010 + 2020
+      Hide-Rule
+      MinGrade 2.0
+      Label 18.5 "Anatomy & Physiology I and II")
+    LABEL 18.75 "Anatomy/Physiology";
+   
+ 1 Class in SURG 2199
+   MinGrade 2.0
+   Label 20 "Special Topics on Surg Tech";
+   
+ 1 Class in SURG 2299
+   MinGrade 2.0
+   Label 21 "Special Topics on Surg Tech";
+   
+ 1 Group in 
+   (1 Class in SURG 2399
+    MinGrade 2.0
+    Label 22 "Special Topics on Surg Tech")
+    OR
+   (1 Class in SURG 2420
+    MinGrade 2.0
+    Label 22.1 "Surgical Patient Care II (No Lab)") 
+    OR
+   (3 classes in SURG 1002 + SURG 1003 + SURG 1004
+    MinGrade 2.0
+    Hide-Rule
+    Label 22.2 "Surgical Technology & Patient Care II")
+    
+  Label 22.3 "SURGICAL TECHNOLOGY & PATIENT CARE II";
+   
+
+ 6 Credits in BIOL 1215, INFS 1010, ENGL 1020, PSYC 2130, MATH 1530
+   MinGrade 2.0
+   Label 19 "Program Electives";
+   
+EndSub
+  LABEL 23 "ADDITIONAL PROGRAM REQUIREMENTS";
+
+
+END.
+
+/////////////////////////// Change Log ///////////////////////////////////////
+     Date     Who	Description
+#LOG  mm/dd/yy yourname  Initial block creation
+//////////////////////////////////////////////////////////////////////////////
+1	11/3/17	LMS	Updated General electives with approved list from Curr Comm.
+2	3/22/18	LMS	Changed SPCH to COMM in electives for 1819 - and PHIL 1111 to 1040
+3	4/3/19	LMS	Updated electives for 1920 catalog
+4   9/27/22 MM Updated electives for 2324 catalog
+5	9/17/19	AK	Added embedded CERT in Surg Tech for 1920 catalog

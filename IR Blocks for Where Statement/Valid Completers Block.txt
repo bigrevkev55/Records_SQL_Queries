@@ -1,0 +1,7 @@
+FROM (
+-- Program Completions
+    SELECT *
+    FROM SHRDGMR
+    WHERE SHRDGMR_TERM_CODE_GRAD = ''
+        AND SHRDGMR_GRST_CODE IN ('GR','RTS','EM','IC')
+) chrt

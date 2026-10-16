@@ -1,0 +1,11 @@
+LEFT JOIN (
+--Academic suspension
+    SELECT *
+    FROM SHRTTRM aa
+    WHERE SHRTTRM_TERM_CODE = (
+        SELECT MAX(SHRTTRM_TERM_CODE)
+        FROM SHRTTRM bb
+        WHERE aa.SHRTTRM_PIDM = bb.SHRTTRM_PIDM
+        )
+        AND SHRTTRM_ASTD_CODE_END_OF_TERM IN ('SU','2S','3S','4S')
+) ttrm ON chrt.SFRSTCR_PIDM = ttrm.SHRTTRM_PIDM
