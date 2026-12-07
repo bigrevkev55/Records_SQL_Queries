@@ -1,0 +1,73 @@
+--Author:  Kevin Thomas, Associate Director of Enrollment Technical Services
+--Date:    01-DEC-2026
+--Author:  Kevin Thomas, Associate Director of Enrollment Technical Services
+--Date:    01-DEC-2026
+--Purpose: This query seeks to find students with C1, C5, C8 holds but who do not need to have the hold
+--         removed by ETS becuase they took either Study Abroad, National Student Exchange, FA Consortium, or Thesis Dissertation courses 
+--Note:    To get the list of Banner ID's run the "C1-C5-C8 Holds to Check Slate & Banner ETS Version" Slate query, copy and paste them 
+--         using Copilot or approved Ai agent.  Can also use this to verify no holds were accidentally ended by reviewing the "hold to" date.  
+
+--         Compare SFRSTCR_TERM_Code to SPRHOLD_HLDD_CODE to make sure the FAC, SABR, etc course term is the same term as the C1,C5, or C8 hold. 
+
+SELECT
+    p.spriden_id,
+    p.spriden_last_name,
+    p.spriden_first_name,
+    r.sfrstcr_term_code,
+    r.sfrstcr_crn,
+    s.ssbsect_subj_code,
+    s.ssbsect_crse_numb,
+    s.ssbsect_crse_title,
+    s.ssbsect_gradable_ind,
+    r.sfrstcr_rsts_code,
+    h.sprhold_hldd_code,
+    h.sprhold_reason,
+    h.sprhold_from_date,
+    h.sprhold_to_date
+FROM
+    spriden p
+    JOIN sfrstcr r
+        ON r.sfrstcr_pidm = p.spriden_pidm
+    JOIN ssbsect s
+        ON s.ssbsect_term_code = r.sfrstcr_term_code
+       AND s.ssbsect_crn = r.sfrstcr_crn
+    LEFT JOIN sprhold h
+        ON h.sprhold_pidm = p.spriden_pidm
+       AND h.sprhold_to_date > SYSDATE
+       AND h.sprhold_release_ind = 'N'
+WHERE
+    p.spriden_change_ind IS NULL
+    AND s.ssbsect_subj_code in ('FAC', 'SABR', 'NSE', 'FATD') --FAC = FA Consortium, NSE = National Student Exchange, SABR = Study Abroad, FATD = Thesis Dissertation 
+    AND NVL(s.ssbsect_gradable_ind, 'N') <> 'Y'
+    AND p.spriden_id IN (
+        'M01718957','M01286100','M01299072','M01146354','M01612154',   --This list came from C1-C5-C8 Holds ETS Version in Slate
+        'M01667615','M01565195','M01168617','M01686776','M01650746',
+        'M01518666','M01725507','M01682422','M01604859','M01654762',
+        'M01672000','M01679169','M00999730','M01624921','M01482611',
+        'M01637716','M01521814','M01589250','M01603648','M01357522',
+        'M01564095','M01641813','M01636416','M00357241','M01573031',
+        'M01618335','M01467221','M01523753','M01641823','M01436064',
+        'M01554204','M01071254','M01540179','M01591089','M01682754',
+        'M01698714','M01674747','M01601912','M01362111','M01611773',
+        'M01674212','M01460922','M01624738','M01476962','M01530134',
+        'M01596154','M01706666','M01621526','M01601693','M01675813',
+        'M01379943','M01249602','M01627251','M01569000','M01728059',
+        'M01643187','M01651153','M01701159','M01551683','M01727960',
+        'M01650717','M01673456','M01484482','M01552005','M01046032',
+        'M01565595','M01735763','M01205180','M00058254','M01733203',
+        'M01531689','M01636039','M01196513','M01735534','M01580323',
+        'M01652939','M01520901','M01628126','M01447936','M00305649',
+        'M01542350','M01578863','M01702474','M01737092','M01661183',
+        'M01533382','M01491237','M01703249','M01565141','M01512524',
+        'M01375339','M01676522','M01491744','M01471038','M01580814',
+        'M01623383','M01640076','M01549902','M01738163','M01603554',
+        'M01716657','M01201101','M01572017','M01546773','M01700131',
+        'M01698719','M01527763','M01546486','M01180431','M01598499',
+        'M01563175','M01229424','M01669837','M01574094','M01607323',
+        'M01043241','M01590275','M01719813'
+    )
+ORDER BY
+    p.spriden_last_name,
+    p.spriden_first_name,
+    r.sfrstcr_term_code,
+    r.sfrstcr_crn;
