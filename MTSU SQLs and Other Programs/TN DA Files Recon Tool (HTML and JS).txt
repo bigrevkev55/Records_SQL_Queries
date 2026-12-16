@@ -1,0 +1,336 @@
+<!-- Date:    16-DEC-2026
+     Author:  Kevin Thomas, Associate Director of Enrollment Technical Services
+     Purpose: This tool is a local HTML/CSS+JavaScript program that reconciles the daily TN DA Admission Temaplate against 
+              the created files () to reconcile before uploading into Slate. This makes sure all students are accounted for
+              and are not duplicated.  
+
+     Note:    This keeps student information secure as no data is given to server or leaves this machine.  CoPilot was used to write 
+              most of the code.  
+
+     To Do:   When clicking the "Download CSV Report to Downloads Folder" the file down loads but a confirmation message needs to be presented and the user should 
+              be able to name the file.     	
+ -->
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAST Reconciliation</title>
+<style>
+  body { font: 16px/1.5 Arial, sans-serif; max-width: 1000px; margin: 30px auto; padding: 0 20px; color: #203047; }
+  label { display: block; margin-top: 18px; font-weight: bold; }
+  input, select, button { font: inherit; padding: 8px; max-width: 100%; }
+  input { display: block; }
+  button { margin: 20px 8px 10px 0; background: #1258a4; color: white; border: 0; border-radius: 4px; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  td, th { border: 1px solid #cbd5e1; padding: 7px; text-align: left; }
+  th { background: #edf3f9; }
+  .pass { color: #087443; } .fail { color: #b42318; }
+  .scroll { overflow-x: auto; } #results { margin-top: 20px; }
+</style>
+</head>
+<body>
+<h1>FAST Daily Reconciliation</h1>
+<p>Works locally in recent Microsoft Edge or Chrome. Student files never leave this computer.</p>
+<label for="template">FAST template (.xlsx)</label>
+<input type="file" id="template" accept=".xlsx">
+<label for="comparisons">Comparison files (1 to 4, .xlsx)</label>
+<input type="file" id="comparisons" accept=".xlsx" multiple>
+<label for="identifier">Matching identifier</label>
+<select id="identifier">
+  <option value="automatic">Automatic: Subbed SSN, M#, SLID, Banner ID, SSN</option>
+  <option>Subbed SSN</option><option>M#</option><option>SLID</option>
+  <option>Banner ID</option><option>SSN</option>
+</select>
+<br><button id="run">Run reconciliation</button>
+<button id="download" disabled>Download CSV report to Downloads Folder</button>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="results" aria-live="polite"></section>
+
+<script>
+"use strict";
+
+// FAST RECONCILIATION - AUDITABLE SOURCE
+// --------------------------------------
+// No third-party JavaScript libraries. Uses built-in browser APIs only.
+// Files are never transmitted to a server.
+// The ZIP helper below is needed because XLSX files are ZIP archives of XML files.
+
+const byId = id => document.getElementById(id);
+const preferredIdentifiers = ["Subbed SSN", "M#", "SLID", "Banner ID", "SSN"];
+let reportRows = [];
+
+function cleanIdentifier(value) {
+  // Leading zeros must be preserved. Do not convert identifiers to numbers.
+  return String(value ?? "").trim().replace(/^'+/, "").replace(/\s+/g, "");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function xmlDocument(text) {
+  const document = new DOMParser().parseFromString(text, "application/xml");
+  if (document.getElementsByTagName("parsererror").length) {
+    throw new Error("The workbook contains invalid XML.");
+  }
+  return document;
+}
+
+function elements(parent, localName) {
+  return Array.from(parent.getElementsByTagName("*"))
+    .filter(element => element.localName === localName);
+}
+
+function columnNumber(reference) {
+  const letters = reference.match(/^[A-Z]+/)[0];
+  let result = 0;
+  for (const letter of letters) result = result * 26 + letter.charCodeAt(0) - 64;
+  return result - 1;
+}
+
+// ZIP READER: reads ZIP central directory and decompresses worksheet XML.
+// Only unencrypted, normal XLSX files with stored or DEFLATE entries are supported.
+async function openZip(file) {
+  const buffer = await file.arrayBuffer();
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+  const decoder = new TextDecoder();
+  let end = -1;
+
+  // ZIP end-of-central-directory is within the last 65,557 bytes.
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { end = i; break; }
+  }
+  if (end < 0) throw new Error(file.name + ": not a valid XLSX ZIP archive.");
+
+  const count = view.getUint16(end + 10, true);
+  let position = view.getUint32(end + 16, true);
+  const entries = new Map();
+
+  for (let i = 0; i < count; i++) {
+    if (view.getUint32(position, true) !== 0x02014b50) throw new Error("Invalid ZIP directory.");
+    const method = view.getUint16(position + 10, true);
+    const compressedSize = view.getUint32(position + 20, true);
+    const nameLength = view.getUint16(position + 28, true);
+    const extraLength = view.getUint16(position + 30, true);
+    const commentLength = view.getUint16(position + 32, true);
+    const localOffset = view.getUint32(position + 42, true);
+    const name = decoder.decode(bytes.slice(position + 46, position + 46 + nameLength));
+    entries.set(name, { method, compressedSize, localOffset });
+    position += 46 + nameLength + extraLength + commentLength;
+  }
+
+  return async function readXml(path) {
+    const entry = entries.get(path);
+    if (!entry) return null;
+    const start = entry.localOffset;
+    if (view.getUint32(start, true) !== 0x04034b50) throw new Error("Invalid ZIP entry.");
+    const dataStart = start + 30 + view.getUint16(start + 26, true)
+      + view.getUint16(start + 28, true);
+    const compressed = bytes.slice(dataStart, dataStart + entry.compressedSize);
+    if (entry.method === 0) return decoder.decode(compressed);
+    if (entry.method !== 8) throw new Error("Unsupported ZIP compression method.");
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return await new Response(stream).text();
+  };
+}
+
+async function readWorkbook(file, isTemplate) {
+  const readXml = await openZip(file);
+  const workbook = xmlDocument(await readXml("xl/workbook.xml"));
+  const relationships = xmlDocument(await readXml("xl/_rels/workbook.xml.rels"));
+  const relationshipPaths = new Map();
+
+  for (const relationship of elements(relationships, "Relationship")) {
+    relationshipPaths.set(relationship.getAttribute("Id"), relationship.getAttribute("Target"));
+  }
+
+  const sheets = elements(workbook, "sheet");
+  const sheet = (isTemplate && sheets.find(item => /FAST Data/i.test(item.getAttribute("name")))) || sheets[0];
+  if (!sheet) throw new Error(file.name + ": no worksheet found.");
+  const relationshipId = sheet.getAttribute("r:id") ||
+    sheet.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+  const target = relationshipPaths.get(relationshipId);
+  if (!target) throw new Error(file.name + ": missing worksheet relationship.");
+  const sheetPath = target.startsWith("/") ? target.slice(1) :
+    target.startsWith("xl/") ? target : "xl/" + target;
+  const sheetXml = xmlDocument(await readXml(sheetPath));
+
+  // Excel stores some text values in a shared-string lookup table.
+  const sharedXml = await readXml("xl/sharedStrings.xml");
+  const sharedStrings = sharedXml ? elements(xmlDocument(sharedXml), "si").map(item =>
+    elements(item, "t").map(part => part.textContent).join("")) : [];
+
+  const rows = [];
+  for (const row of elements(sheetXml, "row")) {
+    const values = [];
+    for (const cell of elements(row, "c")) {
+      const reference = cell.getAttribute("r");
+      if (!reference || !/^[A-Z]+/.test(reference)) continue;
+      const type = cell.getAttribute("t");
+      const valueElement = elements(cell, "v")[0];
+      let value = type === "inlineStr" ? elements(cell, "t").map(x => x.textContent).join("") :
+        (valueElement ? valueElement.textContent : "");
+      if (type === "s") value = sharedStrings[Number(value)] ?? "";
+      values[columnNumber(reference)] = value;
+    }
+    rows.push(values);
+  }
+
+  const headerIndex = rows.findIndex(row => row.some(value => String(value ?? "").trim() === "Subbed SSN"));
+  if (headerIndex < 0) throw new Error(file.name + ": Subbed SSN header not found.");
+  const headers = rows[headerIndex].map(value => String(value ?? "").trim());
+  const records = rows.slice(headerIndex + 1).filter(row => row.some(value => String(value ?? "").trim() !== ""));
+  return { name: file.name, headers, records };
+}
+
+function field(book, record, header) {
+  const index = book.headers.findIndex(value => value.toLowerCase() === header.toLowerCase());
+  return index < 0 ? "" : cleanIdentifier(record[index]);
+}
+
+function studentName(book, record) {
+  return [field(book, record, "LastName"), field(book, record, "Firstname")]
+    .filter(Boolean).join(", ");
+}
+
+function chooseIdentifier(template, comparisons) {
+  const requested = byId("identifier").value;
+  const candidates = requested === "automatic" ? preferredIdentifiers : [requested];
+  for (const identifier of candidates) {
+    const books = [template, ...comparisons];
+    if (!books.every(book => book.headers.some(header => header.toLowerCase() === identifier.toLowerCase()))) continue;
+    if (!books.every(book => book.records.every(record => field(book, record, identifier)))) continue;
+    const templateKeys = template.records.map(record => field(template, record, identifier));
+    if (new Set(templateKeys).size !== templateKeys.length) continue;
+    return identifier;
+  }
+  throw new Error("No suitable matching identifier: every row must have a value, and template identifiers must be unique.");
+}
+
+function reconcile(template, comparisons, identifier) {
+  const comparisonMatches = new Map();
+  for (const book of comparisons) {
+    for (const record of book.records) {
+      const key = field(book, record, identifier);
+      if (!comparisonMatches.has(key)) comparisonMatches.set(key, []);
+      comparisonMatches.get(key).push({ file: book.name, name: studentName(book, record) });
+    }
+  }
+
+  const templateKeys = new Set();
+  const students = template.records.map(record => {
+    const key = field(template, record, identifier);
+    templateKeys.add(key);
+    const matches = comparisonMatches.get(key) || [];
+    return {
+      student: studentName(template, record), identifier: key,
+      count: matches.length, files: matches.map(match => match.file).join(" | "),
+      status: matches.length === 0 ? "MISSING" : matches.length === 1 ? "MATCHED" : "MULTIPLE"
+    };
+  });
+
+  const extras = [];
+  for (const [key, matches] of comparisonMatches) {
+    if (!templateKeys.has(key)) {
+      for (const match of matches) extras.push({
+        student: match.name, identifier: key, count: 1, files: match.file, status: "EXTRA"
+      });
+    }
+  }
+  return { students, extras };
+}
+
+function makeTable(headings, rows) {
+  return '<div class="scroll"><table><thead><tr>' +
+    headings.map(heading => '<th>' + escapeHtml(heading) + '</th>').join("") +
+    '</tr></thead><tbody>' + rows.map(row => '<tr>' +
+      row.map(value => '<td>' + escapeHtml(value) + '</td>').join("") +
+    '</tr>').join("") + '</tbody></table></div>';
+}
+
+function showResults(template, comparisons, identifier, reconciliation) {
+  const { students, extras } = reconciliation;
+  const missing = students.filter(student => student.status === "MISSING");
+  const multiple = students.filter(student => student.status === "MULTIPLE");
+  const exceptions = [...missing, ...multiple, ...extras];
+  const passed = exceptions.length === 0;
+  reportRows = [...students, ...extras];
+
+  const counts = [[template.name, template.records.length],
+    ...comparisons.map(book => [book.name, book.records.length]),
+    ["Total comparison records", comparisons.reduce((total, book) => total + book.records.length, 0)]];
+  const detail = row => [row.student, row.identifier, row.count, row.files, row.status];
+  byId("results").innerHTML =
+    '<h2 class="' + (passed ? 'pass' : 'fail') + '">' + (passed ? 'PASSED' : 'FAILED') + '</h2>' +
+    '<p>Matching field: <strong>' + escapeHtml(identifier) + '</strong></p>' +
+    '<p>' + students.length + ' template students; ' + students.filter(x => x.status === "MATCHED").length +
+    ' matched exactly once; ' + missing.length + ' missing; ' + multiple.length +
+    ' matched more than once; ' + extras.length + ' unexpected records.</p>' +
+    makeTable(["File", "Student records"], counts) +
+    '<h3>Exceptions</h3>' + (exceptions.length ?
+      makeTable(["Student", "Identifier", "Matches", "Files", "Status"], exceptions.map(detail)) :
+      '<p>No exceptions.</p>') +
+    '<h3>Student-by-student reconciliation</h3>' +
+    makeTable(["Student", "Identifier", "Matches", "Files", "Status"], students.map(detail));
+  byId("download").disabled = false;
+}
+
+function csvCell(value) {
+  return '"' + String(value ?? "").replace(/"/g, '""') + '"';
+}
+
+function downloadCsv() {
+  const headers = ["Student", "Identifier", "Matches", "Files", "Status"];
+  const rows = reportRows.map(row => [row.student, row.identifier, row.count, row.files, row.status]);
+  const content = [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff", content], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "FAST_Reconciliation_Report.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function runReconciliation() {
+  const templateFile = byId("template").files[0];
+  const comparisonFiles = Array.from(byId("comparisons").files);
+  const message = byId("message");
+  byId("results").innerHTML = "";
+  byId("download").disabled = true;
+  reportRows = [];
+
+  if (!templateFile || comparisonFiles.length < 1 || comparisonFiles.length > 4) {
+    message.textContent = "Choose one template and between 1 and 4 comparison files.";
+    return;
+  }
+  if (![templateFile, ...comparisonFiles].every(file => file.name.toLowerCase().endsWith(".xlsx"))) {
+    message.textContent = "Only .xlsx files are supported.";
+    return;
+  }
+
+  byId("run").disabled = true;
+  message.textContent = "Reading local files...";
+  try {
+    const template = await readWorkbook(templateFile, true);
+    const comparisons = await Promise.all(comparisonFiles.map(file => readWorkbook(file, false)));
+    const identifier = chooseIdentifier(template, comparisons);
+    const reconciliation = reconcile(template, comparisons, identifier);
+    showResults(template, comparisons, identifier, reconciliation);
+    message.textContent = "Reconciliation completed locally.";
+  } catch (error) {
+    message.textContent = "Unable to reconcile: " + error.message;
+  } finally {
+    byId("run").disabled = false;
+  }
+}
+
+byId("run").addEventListener("click", runReconciliation);
+byId("download").addEventListener("click", downloadCsv);
+</script>
+</body>
+</html>
